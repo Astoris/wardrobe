@@ -56,7 +56,7 @@ export function Shell() {
   const page = renderPage(route, push)
 
   return (
-    <div className="fixed inset-0 bg-paper text-ink">
+    <div className="fixed inset-x-0 top-0 bg-paper text-ink" style={{ height: 'var(--app-height, 100%)' }}>
       <Toast message={wardrobe.toast} />
       {!wardrobe.online ? (
         <div className="pointer-events-none fixed inset-x-0 top-[calc(0.4rem+env(safe-area-inset-top))] z-30 flex justify-center px-4">
