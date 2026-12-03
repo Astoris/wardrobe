@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, Screen, Switch, TextInput } from '@/components/ui'
 import { canSync, normalizeCredentials } from '@/lib/credentials'
 import { formatSyncTime } from '@/lib/dates'
@@ -92,6 +92,27 @@ export function SettingsPage() {
         <h2 className="font-serif text-[1.7rem] font-medium leading-none">На экран «Домой»</h2>
         <p className="mt-2 text-sm leading-relaxed">В Safari нажмите «Поделиться», затем «На экран Домой». Гардероб откроется как приложение и будет работать без сети.</p>
       </section>
+      <ScreenInfo />
     </Screen>
   )
+}
+
+function ScreenInfo() {
+  const [info, setInfo] = useState('')
+  useEffect(() => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'
+    document.body.appendChild(probe)
+    const cs = getComputedStyle(probe)
+    const nav = window.navigator as Navigator & { standalone?: boolean }
+    const navRect = document.querySelector('nav[aria-label="Разделы"]')?.getBoundingClientRect()
+    setInfo(
+      `v2 · экран ${window.screen.width}×${window.screen.height} · окно ${window.innerWidth}×${window.innerHeight} · ` +
+        `отступы ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)} · ` +
+        `app ${getComputedStyle(document.documentElement).getPropertyValue('--app-height') || '—'} · ` +
+        `панель ${navRect ? Math.round(navRect.top) + '–' + Math.round(navRect.bottom) : '?'} · ${nav.standalone ? 'домой' : 'safari'}`,
+    )
+    probe.remove()
+  }, [])
+  return <p className="mt-3 mb-2 text-center text-[10px] text-muted/70">{info}</p>
 }
